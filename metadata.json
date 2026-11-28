@@ -1,0 +1,6 @@
+{
+  "name": "Polisi vs Netizen - Game Edukasi Bilangan Bulat",
+  "description": "Game edukasi STEM 3D interaktif pengejaran berkecepatan tinggi antara mobil sport dan mobil polisi dengan tantangan operasi hitung bilangan bulat.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
