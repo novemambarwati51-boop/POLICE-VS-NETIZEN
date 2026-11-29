@@ -40,25 +40,33 @@ export const CheckeredFlagSvg: React.FC<{ className?: string; flip?: boolean }> 
 
 export const ArcadeLogo: React.FC<ArcadeLogoProps> = ({ compact = false }) => {
   return (
-    <div className="relative flex flex-col items-center select-none">
+    <div className="relative flex flex-col items-center select-none max-w-full">
       {/* Crossed Checkered Flags behind title */}
       <div className="relative flex items-center justify-center">
         <CheckeredFlagSvg
-          className={`${compact ? 'w-14 h-12 -mr-4' : 'w-20 h-16 sm:w-24 sm:h-20 -mr-6'} drop-shadow-lg -rotate-12`}
+          className={`${
+            compact
+              ? 'w-12 h-10 -mr-3'
+              : 'w-14 h-12 sm:w-20 sm:h-16 xl:w-28 xl:h-24 -mr-4 sm:-mr-6'
+          } drop-shadow-lg -rotate-12 shrink-0`}
           flip
         />
         <div className="relative z-10 flex flex-col items-center">
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3">
             <span
               className={`font-display font-black italic tracking-tight text-sky-300 arcade-stroke arcade-text-shadow ${
-                compact ? 'text-3xl sm:text-4xl' : 'text-4xl sm:text-6xl'
+                compact
+                  ? 'text-2xl sm:text-4xl'
+                  : 'text-3xl sm:text-5xl lg:text-6xl 2xl:text-7xl'
               }`}
             >
               POLISI
             </span>
             <span
-              className={`font-display font-black italic bg-gradient-to-b from-yellow-300 via-amber-400 to-orange-600 text-slate-950 px-3 py-1 rounded-xl border-3 border-slate-900 shadow-lg -rotate-3 ${
-                compact ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-4xl'
+              className={`font-display font-black italic bg-gradient-to-b from-yellow-300 via-amber-400 to-orange-600 text-slate-950 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-xl border-2 sm:border-3 border-slate-900 shadow-lg -rotate-3 ${
+                compact
+                  ? 'text-lg sm:text-2xl'
+                  : 'text-xl sm:text-3xl lg:text-4xl 2xl:text-5xl'
               }`}
             >
               VS
@@ -66,20 +74,26 @@ export const ArcadeLogo: React.FC<ArcadeLogoProps> = ({ compact = false }) => {
           </div>
           <span
             className={`font-display font-black italic tracking-tight text-red-500 arcade-stroke arcade-text-shadow -mt-1 sm:-mt-2 ${
-              compact ? 'text-3xl sm:text-4xl' : 'text-4xl sm:text-6xl'
+              compact
+                ? 'text-2xl sm:text-4xl'
+                : 'text-3xl sm:text-5xl lg:text-6xl 2xl:text-7xl'
             }`}
           >
             NETIZEN
           </span>
         </div>
         <CheckeredFlagSvg
-          className={`${compact ? 'w-14 h-12 -ml-4' : 'w-20 h-16 sm:w-24 sm:h-20 -ml-6'} drop-shadow-lg rotate-12`}
+          className={`${
+            compact
+              ? 'w-12 h-10 -ml-3'
+              : 'w-14 h-12 sm:w-20 sm:h-16 xl:w-28 xl:h-24 -ml-4 sm:-ml-6'
+          } drop-shadow-lg rotate-12 shrink-0`}
         />
       </div>
 
       {/* Yellow Education Subtitle Ribbon */}
-      <div className="mt-2 bg-gradient-to-b from-yellow-300 to-amber-500 border-2 border-slate-900 rounded-lg px-5 py-1.5 shadow-lg -rotate-1">
-        <p className="font-display font-extrabold text-slate-950 text-xs sm:text-sm tracking-wide whitespace-nowrap">
+      <div className="mt-2 bg-gradient-to-b from-yellow-300 to-amber-500 border-2 border-slate-900 rounded-lg px-3.5 sm:px-5 py-1 sm:py-1.5 shadow-lg -rotate-1 max-w-[92vw]">
+        <p className="font-display font-extrabold text-slate-950 text-[11px] sm:text-sm 2xl:text-base tracking-wide text-center">
           Game Edukasi Operasi Hitung Bilangan Bulat
         </p>
       </div>

@@ -105,7 +105,7 @@ export default function App() {
   }, []);
 
   return (
-    <main className="relative w-screen h-screen overflow-hidden bg-sky-950 select-none">
+    <main className="relative w-full h-[100dvh] overflow-hidden bg-sky-950 select-none">
       {/* Persistent 3D WebGL Scene across all 4 Storyboard Screens */}
       <GameCanvas3D
         screen={screen}

@@ -535,6 +535,45 @@ export const GameCanvas3D: React.FC<GameCanvas3DProps> = ({
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
 
+    // Direct touch / pointer drag steering on 3D viewport (for HP, Tablet, PID)
+    renderer.domElement.style.touchAction = 'none';
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragBaseTargetX = 0;
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (screenRef.current !== 'playing') return;
+      const g = gameRef.current;
+      if (g.ended || g.isPaused) return;
+      soundEngine.unlock();
+      isDragging = true;
+      dragStartX = e.clientX;
+      dragBaseTargetX = g.playerTargetX;
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (!isDragging || screenRef.current !== 'playing') return;
+      const g = gameRef.current;
+      if (g.ended || g.isPaused) return;
+      const w = container.clientWidth || window.innerWidth;
+      const dx = e.clientX - dragStartX;
+      const sensitivity = settingsRef.current.steerSensitivity === 'cepat' ? 15.5 : 12.5;
+      g.playerTargetX = THREE.MathUtils.clamp(
+        dragBaseTargetX + (dx / Math.max(w, 320)) * sensitivity,
+        -ROAD_HALF_WIDTH,
+        ROAD_HALF_WIDTH
+      );
+    };
+
+    const onPointerUp = () => {
+      isDragging = false;
+    };
+
+    renderer.domElement.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+
     // Resize listener
     const onResize = () => {
       if (!container) return;
@@ -652,12 +691,15 @@ export const GameCanvas3D: React.FC<GameCanvas3DProps> = ({
         sportsCar.group.rotation.set(0, -0.08, 0);
         sportsCar.nitroFlames.forEach((f) => (f.visible = false));
 
-        camera.fov = THREE.MathUtils.damp(camera.fov, 54, 4, dt);
+        const portraitBoost = camera.aspect < 1 ? THREE.MathUtils.clamp((1 - camera.aspect) * 26, 0, 18) : 0;
+        const portraitPull = camera.aspect < 1 ? THREE.MathUtils.clamp((1 - camera.aspect) * 5.2, 0, 3.2) : 0;
+
+        camera.fov = THREE.MathUtils.damp(camera.fov, 54 + portraitBoost, 4, dt);
         camera.updateProjectionMatrix();
         camera.position.set(
           Math.sin(totalTime * 0.45) * 0.7,
-          3.1,
-          8.6
+          3.1 + portraitPull * 0.25,
+          8.6 + portraitPull
         );
         camera.lookAt(0, 1.05, -4);
       } else if (currentScreen === 'dashboard') {
@@ -676,9 +718,11 @@ export const GameCanvas3D: React.FC<GameCanvas3DProps> = ({
         sportsCar.group.rotation.set(0, 0, 0);
         sportsCar.nitroFlames.forEach((f) => (f.visible = false));
 
-        camera.fov = THREE.MathUtils.damp(camera.fov, 56, 4, dt);
+        const portraitBoost = camera.aspect < 1 ? THREE.MathUtils.clamp((1 - camera.aspect) * 24, 0, 16) : 0;
+        const portraitPull = camera.aspect < 1 ? THREE.MathUtils.clamp((1 - camera.aspect) * 4.8, 0, 3.0) : 0;
+        camera.fov = THREE.MathUtils.damp(camera.fov, 56 + portraitBoost, 4, dt);
         camera.updateProjectionMatrix();
-        camera.position.set(0, 5.2, 8.8);
+        camera.position.set(0, 5.2 + portraitPull * 0.3, 8.8 + portraitPull);
         camera.lookAt(0, 1.1, -12);
       } else if (currentScreen === 'results') {
         clearGameplayEntities();
@@ -697,9 +741,11 @@ export const GameCanvas3D: React.FC<GameCanvas3DProps> = ({
         pursuerPolice.group.position.set(won ? 2.4 : -1.8, 0, won ? -2.2 : 0.2);
         pursuerPolice.group.rotation.set(0, won ? 0.3 : -0.25, 0);
 
-        camera.fov = THREE.MathUtils.damp(camera.fov, 52, 4, dt);
+        const portraitBoost = camera.aspect < 1 ? THREE.MathUtils.clamp((1 - camera.aspect) * 24, 0, 16) : 0;
+        const portraitPull = camera.aspect < 1 ? THREE.MathUtils.clamp((1 - camera.aspect) * 4.8, 0, 3.0) : 0;
+        camera.fov = THREE.MathUtils.damp(camera.fov, 52 + portraitBoost, 4, dt);
         camera.updateProjectionMatrix();
-        camera.position.set(Math.sin(totalTime * 0.4) * 1.4, 3.0, 8.2);
+        camera.position.set(Math.sin(totalTime * 0.4) * 1.4, 3.0 + portraitPull * 0.2, 8.2 + portraitPull);
         camera.lookAt(0, 1.0, -3);
       } else if (currentScreen === 'playing') {
         showcaseCones.forEach((c) => (c.mesh.visible = false));
@@ -980,13 +1026,15 @@ export const GameCanvas3D: React.FC<GameCanvas3DProps> = ({
         pursuerPolice.group.position.set(pursuerX, Math.sin(totalTime * 11) * 0.015, pursuerZ);
         pursuerPolice.group.rotation.set(0, 0, 0);
 
-        // Dynamic Camera Chase + Boost FOV + Collision Shake
-        const targetFov = settingsRef.current.cameraDynamic
+        // Dynamic Camera Chase + Portrait Aspect Adaptation + Boost FOV + Collision Shake
+        const portraitBoost = camera.aspect < 1 ? THREE.MathUtils.clamp((1 - camera.aspect) * 26, 0, 18) : 0;
+        const portraitPull = camera.aspect < 1 ? THREE.MathUtils.clamp((1 - camera.aspect) * 4.5, 0, 2.8) : 0;
+        const baseFov = (settingsRef.current.cameraDynamic
           ? g.boostTimer > 0
             ? 70
             : 58 + THREE.MathUtils.clamp((g.playerSpeed - 120) * 0.08, 0, 8)
-          : 58;
-        camera.fov = THREE.MathUtils.damp(camera.fov, targetFov, 5, dt);
+          : 58) + portraitBoost;
+        camera.fov = THREE.MathUtils.damp(camera.fov, baseFov, 5, dt);
         camera.updateProjectionMatrix();
 
         const shakeX =
@@ -996,8 +1044,8 @@ export const GameCanvas3D: React.FC<GameCanvas3DProps> = ({
 
         const targetCamX = g.playerX * 0.62 + shakeX;
         camera.position.x = THREE.MathUtils.damp(camera.position.x, targetCamX, 8, dt);
-        camera.position.y = 3.65 + shakeY;
-        camera.position.z = 9.4;
+        camera.position.y = 3.65 + portraitPull * 0.35 + shakeY;
+        camera.position.z = 9.4 + portraitPull;
         camera.lookAt(g.playerX * 0.35, 1.15, -18);
 
         // Emit throttled HUD updates (~15 Hz or immediate on event)
@@ -1087,6 +1135,10 @@ export const GameCanvas3D: React.FC<GameCanvas3DProps> = ({
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('resize', onResize);
+      renderer.domElement.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
 
       env.dispose();
